@@ -1,0 +1,43 @@
+#!/bin/sh
+# Usage: ./new-post "Post Title"
+set -eu
+
+if [ $# -ne 1 ] || [ -z "$1" ]; then
+  echo "usage: $0 \"Post Title\"" >&2
+  exit 1
+fi
+
+title=$1
+cd "$(dirname "$0")"
+
+slug=$(printf '%s' "$title" | tr '[:upper:]' '[:lower:]' | LC_ALL=C sed -e 's/[^a-z0-9]\{1,\}/-/g' -e 's/^-//' -e 's/-$//')
+if [ -z "$slug" ]; then
+  echo "error: title \"$title\" yields an empty slug" >&2
+  exit 1
+fi
+
+file="content/posts/$(date +%Y-%m-%d)-$slug.md"
+if [ -e "$file" ]; then
+  echo "error: $file already exists" >&2
+  exit 1
+fi
+
+# Hugo expects the UTC offset as +01:00, date(1) prints +0100.
+now=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([0-9][0-9]\)$/:\1/')
+yaml_title=$(printf '%s' "$title" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')
+
+cat >"$file" <<EOF
+---
+title: "$yaml_title"
+date: $now
+tags: []
+draft: true
+---
+
+EOF
+
+echo "$file"
+if [ -n "${EDITOR:-}" ]; then
+  # Unquoted so editors with arguments, such as "code -w", work.
+  exec $EDITOR "$file"
+fi
