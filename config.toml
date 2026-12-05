@@ -1,5 +1,5 @@
 baseURL = "https://blog.licenser.net/"
-languageCode = "en-us"
+locale = "en-us"
 title = "Lice!"
 theme = "hugo-theme-bootstrap4-blog"
 disqusShortname = "lice"
