@@ -12,10 +12,6 @@ page = "/:slug/"
 name = "GitHub"
 url = "https://github.com/Licenser"
 
-[[menu.sidebar]]
-name = "Twitter"
-url = "https://twitter.com/heinz_gies"
-
 #  we have to put this inin sidebar.html
 # [[menu.sidebar]]
 #  name = "Mastodon"
